@@ -1,0 +1,50 @@
+{
+  "project_number": 6,
+  "project_name": "FilingLens — Public Company Financial Intelligence",
+  "track": "Analyst",
+  "track_code": "B5",
+  "status": "COMPLETE",
+  "repo": "Saketh1966/filinglens-financial-intelligence",
+  "repo_url": "https://github.com/Saketh1966/filinglens-financial-intelligence",
+  "implementation_commit_sha": "4da150b8e4782a36da36cd5c6cf6581c4032e0ae",
+  "ai_assisted": true,
+  "dataset": {
+    "name": "SEC EDGAR Public XBRL API (companyfacts & submissions)",
+    "license": "Public U.S. SEC EDGAR Filings (Public Domain)",
+    "companies": 20,
+    "fact_observations": 5318,
+    "annual_statement_rows": 150,
+    "restatements_detected": 59
+  },
+  "metrics": {
+    "reconciled_cases": 120,
+    "reconciled_matched": 120,
+    "mapping_accuracy": 1.0,
+    "source_provenance_rate": 1.0,
+    "median_bs_rel_err": 0.0,
+    "max_bs_rel_err": 0.012605,
+    "pit_probes_tested": 30,
+    "future_leaks_detected": 0,
+    "threshold_anomaly_flags": 24,
+    "robust_mad_anomaly_flags": 40,
+    "peer_snapshot_p95_ms": 55.52,
+    "company_history_p95_ms": 44.07,
+    "pytest_passed": 3,
+    "pytest_total": 3,
+    "e2e_console_errors": 0
+  },
+  "cv_bullets": [
+    "Ingested 5,318 SEC EDGAR 10-K/10-K/A XBRL facts across 20 peers into DuckDB with point-in-time filtering",
+    "Reconciled 120 raw SEC filing cases (100% match, 0% median BS error, 0 leaks) and flagged 59 restated items",
+    "Built FastAPI/Plotly intelligence dashboard, MAD-Z anomaly scan & Excel export (3/3 pytest, 26 UI SVGs)"
+  ],
+  "evidence_files": [
+    "reports/data_card.md",
+    "reports/benchmark.json",
+    "reports/benchmark.md",
+    "reports/test_results.txt",
+    "reports/ui_dashboard.png",
+    "reports/CV_EVIDENCE.md",
+    "ci/github-actions-ci.yml"
+  ]
+}
