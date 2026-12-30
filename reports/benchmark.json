@@ -1,0 +1,36 @@
+{
+  "universe": "US Enterprise Software, Cloud & Semiconductor Peers",
+  "companies": 20,
+  "annual_rows": 150,
+  "fact_observations": 5318,
+  "reconciliation_eval": {
+    "cases_audited": 120,
+    "cases_matched": 120,
+    "mapping_accuracy": 1.0,
+    "source_provenance_rate": 1.0,
+    "bs_rows_checked": 150,
+    "median_bs_rel_err": 0.0,
+    "max_bs_rel_err": 0.012605,
+    "sample_mismatches": []
+  },
+  "restatement_and_anomaly_audit": {
+    "restated_facts_detected": 59,
+    "threshold_anomaly_flags": 24,
+    "robust_mad_anomaly_flags": 40
+  },
+  "point_in_time_check": {
+    "probes_tested": 30,
+    "future_leaks_detected": 0
+  },
+  "latency_ms": {
+    "peer_snapshot_p50": 45.1,
+    "peer_snapshot_p95": 55.52,
+    "company_history_p50": 39.29,
+    "company_history_p95": 44.07
+  },
+  "failure_modes_and_limits": [
+    "SEC companyfacts occasionally omit standalone Liabilities when filers tag only LiabilitiesAndStockholdersEquity; BS identity uses LiabilitiesAndStockholdersEquity fallback when Liabilities is absent.",
+    "Fiscal-year bucketing uses period_end month == 1 shift to prior nominal year (e.g. NVDA/CRM/PANW January ends), so fiscal calendars ending in May/June align under calendar year of period_end.",
+    "Pro-forma stress scenarios are deterministic sensitivities only and do not model debt covenants or equity valuation."
+  ]
+}

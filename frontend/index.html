@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FilingLens — Public Company Financial Intelligence</title>
+  <script src="/assets/plotly.min.js"></script>
+  <style>
+    :root { --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #475569; --border: #cbd5e1; --accent: #1d4ed8; --ok: #15803d; --warn: #b45309; --bad: #b91c1c; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+    header { background: #0f172a; color: #f8fafc; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    header h1 { margin: 0; font-size: 20px; }
+    .disclaimer { font-size: 12px; background: rgba(255,255,255,0.12); padding: 6px 12px; border-radius: 6px; }
+    .container { max-width: 1420px; margin: 0 auto; padding: 18px 22px 48px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 1000px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+    .card h2 { margin: 0 0 10px; font-size: 15px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e2e8f0; }
+    th { background: #f8fafc; color: var(--muted); font-weight: 600; }
+    tr.clickable:hover { background: #eff6ff; cursor: pointer; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-ok { background: #dcfce7; color: var(--ok); }
+    .badge-warn { background: #fef3c7; color: var(--warn); }
+    .badge-bad { background: #fee2e2; color: var(--bad); }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 8px 0 3px; }
+    input, select, textarea { width: 100%; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; font-family: inherit; }
+    .btn { background: var(--accent); color: #fff; border: none; border-radius: 6px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-sec { background: #e2e8f0; color: var(--ink); }
+    .row { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>FilingLens — Public Company Financial Intelligence</h1>
+      <div style="font-size:12px; color:#94a3b8;">SEC EDGAR XBRL Point-in-Time Mart · Restatement Audit &amp; Peer Comparison</div>
+    </div>
+    <div class="disclaimer">Analytical Decision-Support Only · Not Investment Advice · Missing Tags Shown as UNKNOWN</div>
+  </header>
+
+  <div class="container">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Companies Indexed</div><div class="kpi-val" id="kpiCompanies">—</div></div>
+      <div class="kpi"><div class="kpi-label">SEC XBRL Facts</div><div class="kpi-val" id="kpiFacts">—</div></div>
+      <div class="kpi"><div class="kpi-label">Restated Items</div><div class="kpi-val" id="kpiRestated">—</div></div>
+      <div class="kpi"><div class="kpi-label">Mapping Accuracy</div><div class="kpi-val" id="kpiMappingAcc">—</div></div>
+      <div class="kpi"><div class="kpi-label">Max BS Rel Error</div><div class="kpi-val" id="kpiBsErr">—</div></div>
+      <div class="kpi"><div class="kpi-label">Date Leakage Checks</div><div class="kpi-val" id="kpiLeakage">—</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Peer Profitability vs Cash Generation (Latest FY)</h2>
+        <div id="peerScatterChart" style="height:320px;"></div>
+      </div>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h2 id="companyChartTitle" style="margin:0;">Multi-Year Financial Trajectory</h2>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <select id="tickerSelect" style="width:110px;"></select>
+            <button type="button" class="btn btn-sec" id="exportExcelBtn">Download Excel Pack</button>
+          </div>
+        </div>
+        <div id="companyHistoryChart" style="height:300px; margin-top:6px;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Sector Peer Comparison &amp; Balance-Sheet Reconciliation</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Ticker</th><th>FY</th><th>Revenue ($B)</th><th>Gross Margin</th><th>Op Margin</th>
+              <th>FCF Margin</th><th>Cash Conv</th><th>BS Diff ($M)</th><th>Restated</th><th>Anomaly (Threshold / MAD-Z)</th><th>Filing</th>
+            </tr>
+          </thead>
+          <tbody id="peerTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Simulated Stress Scenario (Pro-Forma Only)</h2>
+        <form id="scenarioForm">
+          <div class="row">
+            <div style="flex:1;"><label>Fiscal Year</label><input type="number" id="scenFy" value="2025" /></div>
+            <div style="flex:1;"><label>Revenue Shock (%)</label><input type="number" id="scenRev" value="-15" /></div>
+            <div style="flex:1;"><label>Margin Shock (bps)</label><input type="number" id="scenMargin" value="-300" /></div>
+            <div style="flex:1;"><label>Rate Shock (bps)</label><input type="number" id="scenRate" value="200" /></div>
+            <button type="submit" class="btn" id="runScenarioBtn">Run Stress</button>
+          </div>
+        </form>
+        <div id="scenarioResult" style="margin-top:12px; font-size:13px; color:var(--muted);">Click Run Stress to view deterministic sensitivity vs filing baseline.</div>
+      </div>
+
+      <div class="card">
+        <h2>Analyst Review Notes &amp; Restatement Audit</h2>
+        <form id="noteForm">
+          <div class="row">
+            <div style="flex:1;"><label>Category</label>
+              <select id="noteCategory">
+                <option value="tag_mapping">tag_mapping</option>
+                <option value="restatement_check">restatement_check</option>
+                <option value="margin_driver">margin_driver</option>
+                <option value="governance">governance</option>
+              </select>
+            </div>
+            <div style="flex:1;"><label>Author</label><input type="text" id="noteAuthor" value="Equity Research QA" /></div>
+          </div>
+          <label>Source-Linked Review Note</label>
+          <textarea id="noteText" rows="2">Verified SEC 10-K revenue &amp; operating income XBRL tags against latest filing.</textarea>
+          <div style="margin-top:8px;"><button type="submit" class="btn" id="saveNoteBtn">Save Review Note</button></div>
+        </form>
+        <div id="notesList" style="margin-top:10px; max-height:160px; overflow-y:auto; font-size:12px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

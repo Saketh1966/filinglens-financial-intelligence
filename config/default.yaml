@@ -1,0 +1,41 @@
+seed: 42
+
+sec_edgar:
+  docs_url: "https://www.sec.gov/search-filings/edgar-application-programming-interfaces"
+  tickers_url: "https://www.sec.gov/files/company_tickers.json"
+  companyfacts_url_template: "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"
+  submissions_url_template: "https://data.sec.gov/submissions/CIK{cik}.json"
+  user_agent: "FilingLens-Portfolio-Research/1.0 (saketh.research@example.org)"
+  request_delay_sec: 0.35
+  license: "Public U.S. SEC EDGAR Filings (Public Domain)"
+
+universe:
+  sector: "US Enterprise Software, Cloud & Semiconductor Peers"
+  min_fy: 2019
+  max_fy: 2026
+  tickers:
+    - MSFT
+    - AAPL
+    - ORCL
+    - CRM
+    - ADBE
+    - NOW
+    - INTU
+    - PANW
+    - CRWD
+    - DDOG
+    - WDAY
+    - IBM
+    - CSCO
+    - NVDA
+    - AMD
+    - AVGO
+    - QCOM
+    - TXN
+    - ACN
+    - ADP
+
+anomaly:
+  mad_z_threshold: 3.0
+  fixed_op_margin_floor: 0.0
+  fixed_leverage_ceiling: 3.0
